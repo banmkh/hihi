@@ -1,0 +1,14 @@
+artifact_uri: file:///mlruns/123518268592982285/da9ec927253d4a81ad967987887bb8d7/artifacts
+end_time: 1777852969679
+entry_point_name: ''
+experiment_id: '123518268592982285'
+lifecycle_stage: active
+run_id: da9ec927253d4a81ad967987887bb8d7
+run_name: enthused-carp-534
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1777852965314
+status: 3
+tags: []
+user_id: airflow

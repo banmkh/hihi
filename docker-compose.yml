@@ -1,0 +1,51 @@
+version: "3.8"
+
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.11.3
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlruns
+    command: mlflow server --host 0.0.0.0 --backend-store-uri file:///mlruns
+
+  airflow:
+    image: apache/airflow:2.8.0-python3.9
+    depends_on:
+      - mlflow
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      MLFLOW_TRACKING_URI: file:///mlruns
+      GIT_PYTHON_REFRESH: quiet
+      _PIP_ADDITIONAL_REQUIREMENTS: "scikit-learn pandas mlflow"
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./mlruns:/mlruns
+    ports:
+      - "8080:8080"
+    command: standalone
+
+  api:
+    build: .
+    depends_on:
+      - mlflow
+    environment:
+      MLFLOW_TRACKING_URI: file:///mlruns
+    volumes:
+      - ./mlruns:/mlruns
+    ports:
+      - "5001:5001"
+
+  ui:
+    build: .
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:5001/predict
+    command: streamlit run src/app.py --server.port 8501 --server.address 0.0.0.0
+    ports:
+      - "8501:8501"
